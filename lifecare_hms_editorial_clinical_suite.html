@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeCare HMS — Editorial Clinical Suite</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Fonts: Plus Jakarta Sans, Instrument Serif, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       LIFECARE EDITORIAL DESIGN TOKENS (STRICTLY ZERO ORANGE / AMBER)
+       ===================================================================== */
+    :root {
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Light Mode (Sage-Clinical #98B68C + High-Contrast Deep Sage / Slate) */
+      --bg-canvas: #F6F7F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-elevated: #EEF1F4;
+      --bg-glass: rgba(255, 255, 255, 0.84);
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.06);
+
+      --accent: #98B68C;
+      --accent-hover: #7E9F72;
+      --accent-soft: #EEF4EC;
+      --accent-ink: #1F3B24;
+      --accent-border: rgba(126, 159, 114, 0.42);
+      --cta-bg: #27472C;
+      --cta-hover: #1D3721;
+      --cta-ink: #FFFFFF;
+
+      /* Semantic Pills (Zero Orange/Amber) */
+      --ok: #059669;
+      --ok-bg: #ECFDF5;
+      --info: #4F46E5;
+      --info-bg: #EEF2FF;
+      --sky: #0284C7;
+      --sky-bg: #F0F9FF;
+      --crit: #E11D48;
+      --crit-bg: #FFF1F2;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #0B1120;
+      --bg-surface: #111827;
+      --bg-subtle: #0D1424;
+      --bg-elevated: #1E293B;
+      --bg-glass: rgba(17, 24, 39, 0.82);
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.42);
+
+      --accent: #98B68C;
+      --accent-hover: #AED0A1;
+      --accent-soft: rgba(152, 182, 140, 0.16);
+      --accent-ink: #C6E0BC;
+      --accent-border: rgba(152, 182, 140, 0.35);
+      --cta-bg: #98B68C;
+      --cta-hover: #AED0A1;
+      --cta-ink: #0B1120;
+
+      --ok: #34D399;
+      --ok-bg: rgba(5, 150, 105, 0.18);
+      --info: #818CF8;
+      --info-bg: rgba(79, 70, 229, 0.2);
+      --sky: #38BDF8;
+      --sky-bg: rgba(2, 132, 199, 0.18);
+      --crit: #FB7185;
+      --crit-bg: rgba(225, 29, 72, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    html.theme-dissolving body,
+    html.theme-dissolving .surface-card,
+    html.theme-dissolving .surface-panel,
+    html.theme-dissolving .surface-subtle,
+    html.theme-dissolving .glass-header,
+    html.theme-dissolving .field-input {
+      transition:
+        background-color 0.5s var(--ease-editorial),
+        color 0.38s var(--ease-editorial),
+        border-color 0.45s var(--ease-editorial),
+        box-shadow 0.5s var(--ease-editorial);
+    }
+
+    .font-serif-editorial { font-family: 'Instrument Serif', Georgia, serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.32s var(--ease-editorial), border-color 0.25s var(--ease-editorial), box-shadow 0.32s var(--ease-editorial), background-color 0.35s var(--ease-editorial);
+    }
+    .surface-card:hover { border-color: var(--border-strong); }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent-border); }
+    .surface-panel { background-color: var(--bg-surface); border-color: var(--border-hairline); }
+    .surface-subtle { background-color: var(--bg-subtle); border-color: var(--border-hairline); }
+    .surface-elevated { background-color: var(--bg-elevated); }
+    .glass-header {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border-hairline);
+    }
+    .theme-border { border-color: var(--border-hairline); }
+    .text-main { color: var(--text-primary); }
+    .text-sec { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+
+    .cta-btn {
+      background-color: var(--cta-bg);
+      color: var(--cta-ink);
+      transition: background-color 0.25s var(--ease-editorial), transform 0.16s var(--ease-editorial);
+    }
+    .cta-btn:hover { background-color: var(--cta-hover); }
+    .cta-btn:active { transform: scale(0.98); }
+
+    .accent-soft { background-color: var(--accent-soft); }
+    .accent-ink { color: var(--accent-ink); }
+    .accent-border { border-color: var(--accent-border); }
+
+    .field-input {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      background-color: var(--bg-surface);
+      border-color: var(--cta-bg);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+
+    /* Staggered Reveals */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-rise {
+      opacity: 0;
+      animation: riseIn 0.55s var(--ease-editorial) forwards;
+      animation-delay: var(--d, 0ms);
+    }
+
+    /* View Crossfade */
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: viewEnter 0.42s var(--ease-editorial) both; }
+
+    /* Sliding Sidebar Pill */
+    #nav-slider {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      border-radius: 0.75rem;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      transition: transform 0.34s var(--ease-editorial), height 0.34s var(--ease-editorial);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Calm Status Pulse */
+    @keyframes calmPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: calmPulse 2.6s ease-in-out infinite; }
+
+    /* Modal Motion */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-editorial);
+    }
+    .modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+      transition: opacity 0.3s var(--ease-editorial), transform 0.3s var(--ease-editorial);
+    }
+    .modal-backdrop.is-open .modal-panel { opacity: 1; transform: scale(1) translateY(0); }
+
+    /* Table Header Accent (Sage-Slate instead of saturated royal blue) */
+    .table-head-bar {
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .anim-rise { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 h-screen z-40 w-64 surface-panel border-r flex flex-col justify-between shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b theme-border">
+          <button onclick="switchView('dashboard')" class="flex items-center gap-2.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl cta-btn flex items-center justify-center">
+              <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+            </span>
+            <span class="text-base font-bold tracking-tight text-main">LifeCare</span>
+          </button>
+          <button onclick="toggleMobileNav(false)" class="lg:hidden p-1.5 rounded-lg text-muted hover:bg-[var(--bg-elevated)] cursor-pointer" aria-label="Close navigation">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links with Sliding Pill -->
+        <nav id="sidebar-nav" class="relative p-3 space-y-1" aria-label="Primary Sidebar">
+          <div id="nav-slider"></div>
+
+          <button data-view="dashboard" onclick="switchView('dashboard')" class="nav-link active relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold accent-ink cursor-pointer">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button data-view="appointments" onclick="switchView('appointments')" class="nav-link relative z-10 w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="calendar-check" class="w-4 h-4 shrink-0 text-muted"></i>
+              <span>Appointment</span>
+            </span>
+            <span id="sidebar-appt-badge" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded surface-elevated text-sec">12</span>
+          </button>
+
+          <button data-view="dashboard" onclick="switchView('dashboard', 'doctors-section')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="stethoscope" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Doctor</span>
+          </button>
+
+          <button data-view="messages" onclick="switchView('messages')" class="nav-link relative z-10 w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0 text-muted"></i>
+              <span>Message</span>
+            </span>
+            <span id="sidebar-msg-badge" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded" style="background: var(--info-bg); color: var(--info);">2</span>
+          </button>
+
+          <button data-view="dashboard" onclick="switchView('dashboard', 'charts-section')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Progress</span>
+          </button>
+
+          <button data-view="dashboard" onclick="switchView('dashboard', 'patients-section')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="users" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Patient</span>
+          </button>
+
+          <button data-view="appointments" onclick="switchView('appointments')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Billing</span>
+          </button>
+
+          <button data-view="messages" onclick="switchView('messages')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="ambulance" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Ambulance</span>
+          </button>
+
+          <button onclick="showToast('Staff roster synced • 18 active')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="user-cog" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Staff</span>
+          </button>
+
+          <button onclick="switchView('messages')" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="bot" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Support Bot</span>
+          </button>
+
+          <button onclick="toggleThemeMode()" class="nav-link relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-sec hover:text-main cursor-pointer">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0 text-muted"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Admin Profile + Sign Out -->
+      <div class="p-4 border-t theme-border space-y-2.5">
+        <div class="text-[11px] leading-snug">
+          <p class="font-semibold text-main truncate">Apollo Administrator</p>
+          <p class="text-muted truncate">Hospital Admin • HYD-01</p>
+        </div>
+        <button onclick="showToast('Session locked safely')" class="w-full flex items-center gap-2 text-xs font-medium py-1.5 px-2 rounded-lg hover:bg-[var(--bg-elevated)] cursor-pointer" style="color: var(--crit);">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 h-16 glass-header border-b px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <button onclick="toggleMobileNav(true)" class="lg:hidden p-2 rounded-xl border theme-border surface-panel text-sec cursor-pointer" aria-label="Open menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+
+          <div class="relative w-full max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="global-search"
+              type="search"
+              oninput="handleGlobalSearch(this.value)"
+              placeholder="Search doctors, patients, appointments..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl field-input text-xs sm:text-sm placeholder:text-muted"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            onclick="toggleThemeMode()"
+            class="p-2.5 rounded-xl border theme-border surface-panel text-sec hover:text-main hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            title="Toggle Light / Dark Mode"
+            aria-label="Toggle Light or Dark Mode"
+          >
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="switchView('messages')" class="relative p-2.5 rounded-xl border theme-border surface-panel text-sec hover:text-main cursor-pointer" aria-label="Messages">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full" style="background: var(--info);"></span>
+          </button>
+
+          <button onclick="showToast('No critical alerts • All wards nominal')" class="relative p-2.5 rounded-xl border theme-border surface-panel text-sec hover:text-main cursor-pointer" aria-label="Notifications">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--ok);"></span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-xl border theme-border surface-panel">
+            <span class="w-7 h-7 rounded-lg accent-soft accent-ink font-mono-tech text-xs font-semibold flex items-center justify-center">AA</span>
+            <div class="leading-tight">
+              <p class="text-xs font-semibold text-main">Apollo Admin</p>
+              <p class="text-[10px] text-muted font-mono-tech">Hospital Admin</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===============================================================
+           VIEW 1: DASHBOARD
+           =============================================================== -->
+      <main id="view-dashboard" class="p-4 sm:p-6 space-y-6 view-enter">
+        <div class="flex flex-wrap items-end justify-between gap-3 anim-rise" style="--d: 40ms;">
+          <div>
+            <p class="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-muted">Clinical Overview</p>
+            <h1 class="font-serif-editorial italic text-3xl sm:text-4xl text-main tracking-tight mt-0.5">
+              LifeCare Dashboard
+            </h1>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBookModal()" class="cta-btn px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Book Appointment</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards (No Heavy Side Stripes, Tabular Numbers) -->
+        <section aria-label="Key Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="surface-card kpi-card rounded-2xl p-5 anim-rise" style="--d: 90ms;">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl accent-soft accent-ink flex items-center justify-center">
+                  <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                </span>
+                <span class="text-sm font-medium text-sec">Doctor</span>
+              </div>
+              <i data-lucide="more-vertical" class="w-4 h-4 text-muted"></i>
+            </div>
+            <p data-target="8" class="kpi-num font-mono-tech text-3xl font-semibold text-main mt-4">0</p>
+            <div class="mt-3 pt-3 border-t theme-border flex items-center justify-between text-xs">
+              <span class="text-muted">Last 7 Days</span>
+              <span class="font-mono-tech font-medium px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok);">↗ 3.5%</span>
+            </div>
+          </div>
+
+          <div class="surface-card kpi-card rounded-2xl p-5 anim-rise" style="--d: 140ms;">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--info-bg); color: var(--info);">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </span>
+                <span class="text-sm font-medium text-sec">Patients</span>
+              </div>
+              <i data-lucide="more-vertical" class="w-4 h-4 text-muted"></i>
+            </div>
+            <p data-target="13" class="kpi-num font-mono-tech text-3xl font-semibold text-main mt-4">0</p>
+            <div class="mt-3 pt-3 border-t theme-border flex items-center justify-between text-xs">
+              <span class="text-muted">Last 7 Days</span>
+              <span class="font-mono-tech font-medium px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok);">↗ 3.5%</span>
+            </div>
+          </div>
+
+          <div class="surface-card kpi-card rounded-2xl p-5 anim-rise" style="--d: 190ms;">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--crit-bg); color: var(--crit);">
+                  <i data-lucide="bed-double" class="w-4 h-4"></i>
+                </span>
+                <span class="text-sm font-medium text-sec">Bedroom</span>
+              </div>
+              <i data-lucide="more-vertical" class="w-4 h-4 text-muted"></i>
+            </div>
+            <p data-target="5464" class="kpi-num font-mono-tech text-3xl font-semibold text-main mt-4">0</p>
+            <div class="mt-3 pt-3 border-t theme-border flex items-center justify-between text-xs">
+              <span class="text-muted">Last 7 Days</span>
+              <span class="font-mono-tech font-medium px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok);">↗ 3.5%</span>
+            </div>
+          </div>
+
+          <div class="surface-card kpi-card rounded-2xl p-5 anim-rise" style="--d: 240ms;">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--sky-bg); color: var(--sky);">
+                  <i data-lucide="user-check" class="w-4 h-4"></i>
+                </span>
+                <span class="text-sm font-medium text-sec">Staff</span>
+              </div>
+              <i data-lucide="more-vertical" class="w-4 h-4 text-muted"></i>
+            </div>
+            <p data-target="10" class="kpi-num font-mono-tech text-3xl font-semibold text-main mt-4">0</p>
+            <div class="mt-3 pt-3 border-t theme-border flex items-center justify-between text-xs">
+              <span class="text-muted">Last 7 Days</span>
+              <span class="font-mono-tech font-medium px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok);">↗ 3.5%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section id="charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 surface-card rounded-2xl p-5 sm:p-6 anim-rise" style="--d: 290ms;">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm font-semibold text-main tracking-tight">Patients Overview</h2>
+              <div class="flex items-center gap-4 text-xs text-sec">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs" style="background: var(--ok);"></span>Leave Patient</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs" style="background: var(--info);"></span>Appointment Patient</span>
+              </div>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="overviewChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 surface-card rounded-2xl p-5 sm:p-6 anim-rise" style="--d: 340ms;">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm font-semibold text-main tracking-tight">Patients Visit by Gender</h2>
+              <div class="flex items-center gap-4 text-xs text-sec">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--crit);"></span>Female</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background: var(--info);"></span>Male</span>
+              </div>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="genderChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Doctor List + Patient List -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div id="doctors-section" class="lg:col-span-6 surface-card rounded-2xl p-5 sm:p-6 anim-rise" style="--d: 390ms;">
+            <h2 class="text-sm font-semibold text-main tracking-tight mb-4">Doctor List</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b theme-border font-mono-tech text-[10px] uppercase tracking-[0.12em] text-muted">
+                    <th class="pb-2.5 pr-3">Name</th>
+                    <th class="pb-2.5 px-3">Department</th>
+                    <th class="pb-2.5 px-3">Degree</th>
+                    <th class="pb-2.5 pl-3">Contact</th>
+                  </tr>
+                </thead>
+                <tbody id="doctor-list-body" class="divide-y theme-border"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="patients-section" class="lg:col-span-6 surface-card rounded-2xl p-5 sm:p-6 anim-rise" style="--d: 440ms;">
+            <h2 class="text-sm font-semibold text-main tracking-tight mb-4">Patient List</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b theme-border font-mono-tech text-[10px] uppercase tracking-[0.12em] text-muted">
+                    <th class="pb-2.5 pr-3">Name</th>
+                    <th class="pb-2.5 px-3">Treatment</th>
+                    <th class="pb-2.5 pl-3">Contact</th>
+                  </tr>
+                </thead>
+                <tbody id="patient-list-body" class="divide-y theme-border"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===============================================================
+           VIEW 2: APPOINTMENTS
+           =============================================================== -->
+      <section id="view-appointments" class="hidden p-4 sm:p-6 space-y-5 view-enter">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-muted">Scheduling Queue</p>
+            <h1 class="font-serif-editorial italic text-3xl sm:text-4xl text-main tracking-tight">Appointments</h1>
+          </div>
+
+          <div class="flex items-center p-1 rounded-xl surface-panel border theme-border gap-1">
+            <button onclick="setApptViewMode('list')" id="mode-list-btn" class="cta-btn px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>List</span>
+            </button>
+            <button onclick="openBookModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-sec hover:text-main inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Book</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl overflow-hidden">
+          <div class="p-4 sm:px-6 border-b theme-border flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-muted"></i>
+              <select id="status-filter" onchange="currentPage = 1; renderAppointments();" class="px-3 py-1.5 rounded-xl field-input text-xs font-medium cursor-pointer">
+                <option value="All">All statuses</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+                <option value="In progress">In progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <span id="appt-count-label" class="font-mono-tech text-xs text-muted">Showing 1–10 of 12</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="table-head-bar font-mono-tech text-[10px] uppercase tracking-[0.12em]">
+                  <th class="py-3 pl-6 pr-3">Patient</th>
+                  <th class="py-3 px-3">Doctor</th>
+                  <th class="py-3 px-3">Date</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 pl-3 pr-6 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody" class="divide-y theme-border"></tbody>
+            </table>
+          </div>
+
+          <div class="p-4 sm:px-6 border-t theme-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+            <span id="pagination-info" class="font-mono-tech">Showing 1–10 of 12</span>
+            <div class="flex items-center gap-2">
+              <button onclick="changePage(-1)" id="prev-page-btn" class="p-2 rounded-lg border theme-border surface-panel hover:bg-[var(--bg-elevated)] disabled:opacity-40 cursor-pointer" aria-label="Previous page">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="page-indicator" class="font-mono-tech px-2 text-main">Page 1 / 2</span>
+              <button onclick="changePage(1)" id="next-page-btn" class="p-2 rounded-lg border theme-border surface-panel hover:bg-[var(--bg-elevated)] disabled:opacity-40 cursor-pointer" aria-label="Next page">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           VIEW 3: MESSAGES INBOX
+           =============================================================== -->
+      <section id="view-messages" class="hidden p-4 sm:p-6 space-y-5 view-enter">
+        <div>
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-muted">Department Dispatch</p>
+          <h1 class="font-serif-editorial italic text-3xl sm:text-4xl text-main tracking-tight">Messages</h1>
+        </div>
+
+        <div class="surface-card rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[500px]">
+          <div id="thread-list" class="md:col-span-4 border-b md:border-b-0 md:border-r theme-border divide-y theme-border"></div>
+
+          <div class="md:col-span-8 flex flex-col justify-between bg-[var(--bg-subtle)]">
+            <div id="chat-header" class="h-16 px-5 border-b theme-border surface-panel flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl accent-soft accent-ink flex items-center justify-center">
+                  <i data-lucide="message-square" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <p id="chat-title" class="text-sm font-semibold text-main">Reception Desk</p>
+                  <p id="chat-subtitle" class="text-[11px] text-muted font-mono-tech">Active channel • Online</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1.5 font-mono-tech text-[10px] px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok);">
+                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--ok);"></span>SYNCED
+              </span>
+            </div>
+
+            <div id="chat-messages" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[360px]"></div>
+
+            <form onsubmit="sendChatMessage(event)" class="p-3.5 border-t theme-border surface-panel flex items-center gap-2.5">
+              <input id="chat-input" type="text" placeholder="Write a clinical dispatch note..." class="flex-1 px-3.5 py-2.5 rounded-xl field-input text-sm" />
+              <button type="submit" class="cta-btn px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <span>Send</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- BOOK APPOINTMENT MODAL -->
+  <div id="book-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs" onclick="if(event.target===this) closeBookModal()">
+    <div class="modal-panel surface-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b theme-border flex items-center justify-between">
+        <h3 class="font-serif-editorial text-2xl text-main">Book Appointment</h3>
+        <button onclick="closeBookModal()" class="p-1 rounded-lg text-muted hover:bg-[var(--bg-elevated)] cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handleBookSubmit(event)" class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-sec mb-1.5">Patient Name</label>
+          <input id="book-patient" type="text" required placeholder="e.g., Arjun Rao" class="w-full px-3.5 py-2.5 rounded-xl field-input" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-sec mb-1.5">Doctor</label>
+          <select id="book-doctor" class="w-full px-3.5 py-2.5 rounded-xl field-input">
+            <option>Dr. Sunitha Rao</option>
+            <option>Dr. Anil Kumar Reddy</option>
+            <option>Dr. Priya Nair</option>
+            <option>Dr. Rajesh Menon</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-sec mb-1.5">Date & Time</label>
+          <input id="book-date" type="text" value="26/12/2026, 10:30 am" class="w-full px-3.5 py-2.5 rounded-xl field-input font-mono-tech text-xs" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeBookModal()" class="px-4 py-2 rounded-xl border theme-border text-xs font-medium text-sec cursor-pointer">Cancel</button>
+          <button type="submit" class="cta-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    let mode = 'light';
+    let currentView = 'dashboard';
+    let currentPage = 1;
+    const pageSize = 10;
+    let activeThreadId = 'reception';
+    let overviewChart = null;
+    let genderChart = null;
+
+    const doctors = [
+      { initials: 'DR', name: 'Dr. Rajesh Menon', dept: 'Cardiology', degree: 'MD, DM (Cardiology)', contact: '+91 98480 11234' },
+      { initials: 'SR', name: 'Dr. Sunitha Rao', dept: 'Neurology', degree: 'DM (Neurology)', contact: '+91 98480 22910' },
+      { initials: 'PN', name: 'Dr. Priya Nair', dept: 'Pediatrics', degree: 'MD (Pediatrics)', contact: '+91 98480 33412' },
+    ];
+
+    const patients = [
+      { initials: 'RG', name: 'Ramesh Gupta', treatment: 'Coronary Artery Disease', contact: '+91 98481 10001' },
+      { initials: 'LD', name: 'Lakshmi Devi', treatment: 'Post-Op Checkup', contact: '+91 98481 10042' },
+      { initials: 'KM', name: 'Kabir Malhotra', treatment: 'Acute Migraine', contact: '+91 98481 10088' },
+    ];
+
+    let appointments = [
+      { id: 1, patient: 'Lakshmi Devi', doctor: 'Dr. Sunitha Rao', date: '2/1/2027, 11:03:42 am', status: 'Confirmed' },
+      { id: 2, patient: 'Harish Chandra', doctor: 'Dr. Anil Kumar Reddy', date: '1/1/2027, 11:03:42 am', status: 'Pending' },
+      { id: 3, patient: 'Pooja Desai', doctor: 'Dr. Priya Nair', date: '31/12/2026, 11:03:42 am', status: 'Cancelled' },
+      { id: 4, patient: 'Vikram Singh', doctor: 'Dr. Rajesh Menon', date: '30/12/2026, 11:03:42 am', status: 'Completed' },
+      { id: 5, patient: 'Divya Krishnan', doctor: 'Dr. Lakshmi Prasad', date: '29/12/2026, 11:03:42 am', status: 'In progress' },
+      { id: 6, patient: 'Mohammed Arif', doctor: 'Dr. Suresh Babu', date: '28/12/2026, 11:03:42 am', status: 'Confirmed' },
+      { id: 7, patient: 'Sneha Patel', doctor: 'Dr. Fatima Sheikh', date: '27/12/2026, 11:03:42 am', status: 'Pending' },
+      { id: 8, patient: 'Baby Aarav', doctor: 'Dr. Venkatesh Iyer', date: '26/12/2026, 11:03:42 am', status: 'Cancelled' },
+      { id: 9, patient: 'Meena Iyer', doctor: 'Dr. Sunitha Rao', date: '25/12/2026, 11:03:42 am', status: 'Completed' },
+      { id: 10, patient: 'Karthik Reddy', doctor: 'Dr. Anil Kumar Reddy', date: '24/12/2026, 11:03:42 am', status: 'In progress' },
+      { id: 11, patient: 'Ananya Verma', doctor: 'Dr. Rajesh Menon', date: '23/12/2026, 09:30:00 am', status: 'Confirmed' },
+      { id: 12, patient: 'Rohan Kulkarni', doctor: 'Dr. Priya Nair', date: '22/12/2026, 04:15:00 pm', status: 'Completed' },
+    ];
+
+    let threads = [
+      {
+        id: 'reception',
+        title: 'Reception Desk',
+        preview: 'Patient waiting in lobby',
+        unread: 2,
+        messages: [
+          { from: 'them', text: 'Two OPD patients checked in at Wing A lobby.', time: '10:12 AM' },
+          { from: 'them', text: 'Dr. Menon’s 10:30 AM slot requested lab summary.', time: '10:14 AM' },
+        ],
+      },
+      {
+        id: 'cardiology',
+        title: 'Cardiology Team',
+        preview: 'Rounds moved to 4 PM',
+        unread: 0,
+        messages: [
+          { from: 'them', text: 'Evening ward rounds moved to 4:00 PM.', time: '09:40 AM' },
+        ],
+      },
+      {
+        id: 'pharmacy',
+        title: 'Pharmacy',
+        preview: 'Stock updated for the week',
+        unread: 0,
+        messages: [
+          { from: 'them', text: 'Telemetry & anticoagulant stock verified.', time: '08:55 AM' },
+        ],
+      },
+    ];
+
+    function toggleThemeMode() {
+      const html = document.documentElement;
+      html.classList.add('theme-dissolving');
+      mode = mode === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-mode', mode);
+      document.getElementById('theme-icon').setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+      renderCharts();
+      lucide.createIcons();
+      window.clearTimeout(toggleThemeMode._t);
+      toggleThemeMode._t = setTimeout(() => html.classList.remove('theme-dissolving'), 550);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'surface-panel border theme-border text-main text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2';
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function toggleMobileNav(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function moveNavSlider(activeBtn) {
+      const nav = document.getElementById('sidebar-nav');
+      const slider = document.getElementById('nav-slider');
+      if (!nav || !slider || !activeBtn) return;
+      slider.style.height = `${activeBtn.offsetHeight}px`;
+      slider.style.transform = `translateY(${activeBtn.offsetTop - nav.offsetTop}px)`;
+    }
+
+    function switchView(view, anchorId = null) {
+      currentView = view;
+      ['dashboard', 'appointments', 'messages'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+
+      const links = [...document.querySelectorAll('.nav-link')];
+      links.forEach((l) => {
+        l.classList.remove('active', 'accent-ink', 'font-semibold');
+        l.classList.add('text-sec', 'font-medium');
+      });
+      const match = links.find((l) => l.dataset.view === view) || links[0];
+      if (match) {
+        match.classList.remove('text-sec', 'font-medium');
+        match.classList.add('active', 'accent-ink', 'font-semibold');
+        moveNavSlider(match);
+      }
+
+      toggleMobileNav(false);
+      if (anchorId) {
+        setTimeout(() => document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+      if (view === 'dashboard') renderCharts();
+    }
+
+    function animateKpis() {
+      document.querySelectorAll('.kpi-num').forEach((el) => {
+        const target = parseInt(el.dataset.target, 10);
+        const start = performance.now();
+        const dur = 650;
+        function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * ease).toLocaleString();
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function renderCharts() {
+      const isDark = mode === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
+      const tickColor = isDark ? '#94A3B8' : '#64748B';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      if (overviewChart) overviewChart.destroy();
+      overviewChart = new Chart(document.getElementById('overviewChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Leave Patient', data: [1, 2, 1, 2, 1, 3, 2, 1, 2, 1, 2, 4], backgroundColor: isDark ? '#34D399' : '#059669', borderRadius: 5 },
+            { label: 'Appointment Patient', data: [4, 6, 5, 7, 6, 8, 7, 9, 8, 7, 8, 10], backgroundColor: isDark ? '#818CF8' : '#4F46E5', borderRadius: 5 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } },
+          },
+        },
+      });
+
+      if (genderChart) genderChart.destroy();
+      genderChart = new Chart(document.getElementById('genderChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: 'Female',
+              data: [2, 4, 5, 3, 4, 4, 2, 2, 3, 1, 3, 4],
+              borderColor: isDark ? '#FB7185' : '#E11D48',
+              backgroundColor: isDark ? 'rgba(251,113,133,0.12)' : 'rgba(225,29,72,0.08)',
+              fill: true,
+              tension: 0.42,
+              pointRadius: 2,
+            },
+            {
+              label: 'Male',
+              data: [4, 4, 3, 4, 3, 5, 4, 6, 5, 6, 4, 5],
+              borderColor: isDark ? '#98B68C' : '#27472C',
+              backgroundColor: isDark ? 'rgba(152,182,140,0.12)' : 'rgba(152,182,140,0.16)',
+              fill: true,
+              tension: 0.42,
+              pointRadius: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } } },
+          },
+        },
+      });
+    }
+
+    function renderDirectory(query = '') {
+      const q = query.trim().toLowerCase();
+      const docRows = doctors.filter((d) => !q || d.name.toLowerCase().includes(q) || d.dept.toLowerCase().includes(q));
+      const patRows = patients.filter((p) => !q || p.name.toLowerCase().includes(q) || p.treatment.toLowerCase().includes(q));
+
+      document.getElementById('doctor-list-body').innerHTML = docRows.map((d) => `
+        <tr class="hover:bg-[var(--bg-subtle)] transition-colors">
+          <td class="py-3 pr-3 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg accent-soft accent-ink font-mono-tech text-xs font-semibold flex items-center justify-center shrink-0">${d.initials}</span>
+            <span class="font-medium text-main whitespace-nowrap">${d.name}</span>
+          </td>
+          <td class="py-3 px-3 text-sec whitespace-nowrap">${d.dept}</td>
+          <td class="py-3 px-3 text-muted whitespace-nowrap">${d.degree}</td>
+          <td class="py-3 pl-3 font-mono-tech text-xs text-sec whitespace-nowrap">${d.contact}</td>
+        </tr>`).join('') || `<tr><td colspan="4" class="py-6 text-center text-xs text-muted">No matching doctors.</td></tr>`;
+
+      document.getElementById('patient-list-body').innerHTML = patRows.map((p) => `
+        <tr class="hover:bg-[var(--bg-subtle)] transition-colors">
+          <td class="py-3 pr-3 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg surface-elevated text-main font-mono-tech text-xs font-semibold flex items-center justify-center shrink-0">${p.initials}</span>
+            <span class="font-medium text-main whitespace-nowrap">${p.name}</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium" style="background: var(--info-bg); color: var(--info);">${p.treatment}</span>
+          </td>
+          <td class="py-3 pl-3 font-mono-tech text-xs text-sec whitespace-nowrap">${p.contact}</td>
+        </tr>`).join('') || `<tr><td colspan="3" class="py-6 text-center text-xs text-muted">No matching patients.</td></tr>`;
+    }
+
+    function statusPill(status) {
+      const map = {
+        Confirmed: ['var(--ok-bg)', 'var(--ok)'],
+        Pending: ['var(--info-bg)', 'var(--info)'],
+        'In progress': ['var(--sky-bg)', 'var(--sky)'],
+        Completed: ['var(--accent-soft)', 'var(--accent-ink)'],
+        Cancelled: ['var(--crit-bg)', 'var(--crit)'],
+      };
+      const [bg, fg] = map[status] || ['var(--bg-elevated)', 'var(--text-secondary)'];
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" style="background:${bg};color:${fg};">${status}</span>`;
+    }
+
+    function renderAppointments() {
+      const statusFilter = document.getElementById('status-filter').value;
+      const q = (document.getElementById('global-search').value || '').trim().toLowerCase();
+
+      const filtered = appointments.filter((a) => {
+        const statusOk = statusFilter === 'All' || a.status === statusFilter;
+        const searchOk = !q || a.patient.toLowerCase().includes(q) || a.doctor.toLowerCase().includes(q);
+        return statusOk && searchOk;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      currentPage = Math.min(currentPage, totalPages);
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(start, start + pageSize);
+
+      document.getElementById('appointments-tbody').innerHTML = pageItems.map((a) => `
+        <tr class="hover:bg-[var(--bg-subtle)] transition-colors">
+          <td class="py-3.5 pl-6 pr-3 font-medium text-main whitespace-nowrap">${a.patient}</td>
+          <td class="py-3.5 px-3 text-sec whitespace-nowrap">${a.doctor}</td>
+          <td class="py-3.5 px-3 font-mono-tech text-xs text-muted whitespace-nowrap">${a.date}</td>
+          <td class="py-3.5 px-3 whitespace-nowrap">${statusPill(a.status)}</td>
+          <td class="py-3.5 pl-3 pr-6 text-right whitespace-nowrap space-x-1.5">
+            ${a.status === 'Pending' || a.status === 'In progress'
+              ? `<button onclick="updateApptStatus(${a.id}, 'Confirmed')" class="px-2.5 py-1 rounded-lg cta-btn text-xs font-semibold cursor-pointer">Confirm</button>`
+              : ''}
+            ${a.status !== 'Cancelled' && a.status !== 'Completed'
+              ? `<button onclick="updateApptStatus(${a.id}, 'Cancelled')" class="px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--crit) 40%, transparent); color: var(--crit);">Cancel</button>`
+              : ''}
+          </td>
+        </tr>`).join('') || `<tr><td colspan="5" class="py-8 text-center text-xs text-muted">No appointments match this filter.</td></tr>`;
+
+      const shownStart = filtered.length ? start + 1 : 0;
+      const shownEnd = Math.min(start + pageSize, filtered.length);
+      const label = `Showing ${shownStart}–${shownEnd} of ${filtered.length}`;
+      document.getElementById('appt-count-label').textContent = label;
+      document.getElementById('pagination-info').textContent = label;
+      document.getElementById('page-indicator').textContent = `Page ${currentPage} / ${totalPages}`;
+      document.getElementById('prev-page-btn').disabled = currentPage <= 1;
+      document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
+      document.getElementById('sidebar-appt-badge').textContent = appointments.length;
+    }
+
+    function updateApptStatus(id, nextStatus) {
+      const item = appointments.find((a) => a.id === id);
+      if (!item) return;
+      item.status = nextStatus;
+      renderAppointments();
+      showToast(`${item.patient} marked as ${nextStatus}`);
+    }
+
+    function changePage(delta) {
+      currentPage = Math.max(1, currentPage + delta);
+      renderAppointments();
+    }
+
+    function openBookModal() {
+      document.getElementById('book-modal').classList.add('is-open');
+      setTimeout(() => document.getElementById('book-patient').focus(), 60);
+    }
+    function closeBookModal() {
+      document.getElementById('book-modal').classList.remove('is-open');
+    }
+    function handleBookSubmit(e) {
+      e.preventDefault();
+      const patient = document.getElementById('book-patient').value.trim();
+      const doctor = document.getElementById('book-doctor').value;
+      const date = document.getElementById('book-date').value.trim() || '26/12/2026, 10:30 am';
+      appointments.unshift({ id: Date.now(), patient, doctor, date, status: 'Pending' });
+      document.getElementById('book-patient').value = '';
+      closeBookModal();
+      currentPage = 1;
+      renderAppointments();
+      showToast(`Booked ${patient} with ${doctor}`);
+    }
+
+    function renderThreads() {
+      const list = document.getElementById('thread-list');
+      const totalUnread = threads.reduce((s, t) => s + t.unread, 0);
+      document.getElementById('sidebar-msg-badge').textContent = totalUnread;
+
+      list.innerHTML = threads.map((t) => {
+        const active = t.id === activeThreadId;
+        return `
+          <button onclick="selectThread('${t.id}')" class="w-full p-4 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${active ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-subtle)]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl accent-soft accent-ink flex items-center justify-center shrink-0">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-main truncate">${t.title}</p>
+                <p class="text-xs text-muted truncate">${t.preview}</p>
+              </div>
+            </div>
+            ${t.unread ? `<span class="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--info-bg); color: var(--info);">${t.unread}</span>` : ''}
+          </button>`;
+      }).join('');
+
+      const active = threads.find((t) => t.id === activeThreadId) || threads[0];
+      document.getElementById('chat-title').textContent = active.title;
+      document.getElementById('chat-messages').innerHTML = active.messages.map((m) => `
+        <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${m.from === 'me' ? 'cta-btn' : 'surface-panel border theme-border text-main'}">
+            <p>${m.text}</p>
+            <span class="block font-mono-tech text-[10px] mt-1 opacity-70">${m.time}</span>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function selectThread(id) {
+      activeThreadId = id;
+      const t = threads.find((x) => x.id === id);
+      if (t) t.unread = 0;
+      renderThreads();
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const t = threads.find((x) => x.id === activeThreadId);
+      t.messages.push({ from: 'me', text, time: 'Just now' });
+      t.preview = text;
+      input.value = '';
+      renderThreads();
+      const pane = document.getElementById('chat-messages');
+      pane.scrollTop = pane.scrollHeight;
+    }
+
+    function handleGlobalSearch(val) {
+      renderDirectory(val);
+      currentPage = 1;
+      renderAppointments();
+    }
+
+    window.addEventListener('resize', () => {
+      const active = document.querySelector('.nav-link.active');
+      if (active) moveNavSlider(active);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      animateKpis();
+      renderCharts();
+      renderDirectory();
+      renderAppointments();
+      renderThreads();
+      requestAnimationFrame(() => moveNavSlider(document.querySelector('.nav-link.active')));
+    });
+  </script>
+</body>
+</html>

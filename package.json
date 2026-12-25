@@ -1,0 +1,16 @@
+{
+  "name": "lifecare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Life Care — run backend + frontend together (no Docker)",
+  "scripts": {
+    "setup": "npm --prefix backend install && npm --prefix frontend install",
+    "db:push": "npm --prefix backend run prisma:generate && cd backend && npx prisma db push",
+    "db:seed": "npm --prefix backend run seed",
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "studio": "npm --prefix backend run studio"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

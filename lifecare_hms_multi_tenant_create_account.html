@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeCare HMS — Create Account</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Instrument Serif, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       EDITORIAL DUAL-THEME TOKENS (STRICTLY ZERO ORANGE / AMBER / YELLOW)
+       ===================================================================== */
+    :root {
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --bg-canvas: #F6F7F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-elevated: #EEF1F4;
+      --bg-glass: rgba(255, 255, 255, 0.84);
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 36px rgba(15, 23, 42, 0.045);
+
+      /* Active Preset Tokens (Sage Clinical default) */
+      --accent: #98B68C;
+      --accent-soft: #EEF4EC;
+      --accent-ink: #1F3B24;
+      --accent-border: rgba(126, 159, 114, 0.42);
+      --cta-bg: #27472C;
+      --cta-hover: #1D3721;
+      --cta-ink: #FFFFFF;
+
+      /* Semantic Tokens (No Orange/Amber/Yellow) */
+      --ok: #059669;
+      --ok-bg: #ECFDF5;
+      --info: #4F46E5;
+      --info-bg: #EEF2FF;
+      --crit: #E11D48;
+      --crit-bg: #FFF1F2;
+    }
+
+    html[data-mode="dark"] {
+      --bg-canvas: #0B1120;
+      --bg-surface: #111827;
+      --bg-subtle: #0D1424;
+      --bg-elevated: #1E293B;
+      --bg-glass: rgba(17, 24, 39, 0.84);
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.35);
+
+      --accent: #98B68C;
+      --accent-soft: rgba(152, 182, 140, 0.16);
+      --accent-ink: #C6E0BC;
+      --accent-border: rgba(152, 182, 140, 0.35);
+      --cta-bg: #98B68C;
+      --cta-hover: #AED0A1;
+      --cta-ink: #0B1120;
+
+      --ok: #34D399;
+      --ok-bg: rgba(5, 150, 105, 0.18);
+      --info: #818CF8;
+      --info-bg: rgba(79, 70, 229, 0.2);
+      --crit: #FB7185;
+      --crit-bg: rgba(225, 29, 72, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Cross-Dissolve Theme Toggle */
+    html.theme-dissolving body,
+    html.theme-dissolving .surface-card,
+    html.theme-dissolving .surface-panel,
+    html.theme-dissolving .surface-subtle,
+    html.theme-dissolving .glass-bar,
+    html.theme-dissolving .field-input {
+      transition:
+        background-color 0.52s var(--ease-editorial),
+        color 0.4s var(--ease-editorial),
+        border-color 0.46s var(--ease-editorial),
+        box-shadow 0.52s var(--ease-editorial);
+    }
+
+    .font-serif-editorial { font-family: 'Instrument Serif', Georgia, serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.35s var(--ease-editorial), border-color 0.25s var(--ease-editorial);
+    }
+    .surface-panel { background-color: var(--bg-surface); border-color: var(--border-hairline); }
+    .surface-subtle { background-color: var(--bg-subtle); border-color: var(--border-hairline); }
+    .surface-elevated { background-color: var(--bg-elevated); }
+    .glass-bar {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border-hairline);
+    }
+    .theme-border { border-color: var(--border-hairline); }
+    .text-main { color: var(--text-primary); }
+    .text-sec { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+    .text-faint { color: var(--text-faint); }
+
+    .cta-btn {
+      background-color: var(--cta-bg);
+      color: var(--cta-ink);
+      transition: background-color 0.25s var(--ease-editorial), transform 0.16s var(--ease-editorial);
+    }
+    .cta-btn:hover:not(:disabled) { background-color: var(--cta-hover); }
+    .cta-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    .accent-bg { background-color: var(--accent); transition: background-color 0.3s var(--ease-editorial); }
+    .accent-soft { background-color: var(--accent-soft); transition: background-color 0.3s var(--ease-editorial); }
+    .accent-ink { color: var(--accent-ink); transition: color 0.3s var(--ease-editorial); }
+    .accent-border { border-color: var(--accent-border); transition: border-color 0.3s var(--ease-editorial); }
+
+    /* Architectural Mesh + Pointer-Reactive Parallax */
+    .clinical-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--text-primary) 5%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--text-primary) 5%, transparent) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .ambient-glow {
+      background: radial-gradient(circle at 22% 24%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 60%);
+      transition: background 0.6s var(--ease-editorial);
+    }
+    .parallax-layer {
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+      transition: transform 0.65s var(--ease-editorial);
+      will-change: transform;
+    }
+
+    /* Inputs */
+    .field-input {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+    .field-input:hover { border-color: var(--border-strong); }
+    .field-input:focus {
+      outline: none;
+      background-color: var(--bg-surface);
+      border-color: var(--cta-bg);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+
+    /* Orchestrated Stagger Reveals */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-rise {
+      opacity: 0;
+      animation: riseIn 0.62s var(--ease-editorial) forwards;
+      animation-delay: var(--d, 0ms);
+    }
+
+    /* Stethoscope Stroke-Draw & Telemetry Motion */
+    @keyframes drawStroke {
+      0% { stroke-dashoffset: 240; opacity: 0.4; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes ecgSweep {
+      0% { stroke-dashoffset: 220; opacity: 0.25; }
+      35% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.9; }
+    }
+    .scope-draw {
+      stroke-dasharray: 240;
+      animation: drawStroke 1.4s var(--ease-editorial) both;
+    }
+    .ecg-draw {
+      stroke-dasharray: 220;
+      animation: ecgSweep 2.4s var(--ease-editorial) infinite;
+    }
+
+    /* Calm Status Pulse */
+    @keyframes calmPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: calmPulse 2.6s ease-in-out infinite; }
+
+    /* Validation Shake */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    .input-shake { animation: gentleShake 0.42s var(--ease-editorial); border-color: var(--crit) !important; }
+
+    /* Step Slide */
+    @keyframes stepEnter {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .step-enter { animation: stepEnter 0.38s var(--ease-editorial) both; }
+
+    /* Checkmark Stroke Draw */
+    .check-stroke {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.42s var(--ease-editorial);
+    }
+    .is-verified .check-stroke { stroke-dashoffset: 0; }
+
+    /* Toggle Switch */
+    .toggle-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background-color 0.25s var(--ease-editorial), border-color 0.25s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track[aria-checked="true"] {
+      background-color: var(--cta-bg);
+      border-color: var(--cta-bg);
+    }
+    .toggle-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.28s var(--ease-editorial);
+    }
+    .toggle-track[aria-checked="true"] .toggle-thumb { transform: translateX(16px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .anim-rise { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP UTILITY BAR -->
+  <header class="sticky top-0 z-30 glass-bar border-b">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#top" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-7 h-7 rounded-lg cta-btn flex items-center justify-center">
+            <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
+          </span>
+          <span class="font-bold text-sm tracking-tight text-main">LifeCare</span>
+        </a>
+        <span class="hidden sm:inline text-faint">/</span>
+        <span id="header-domain" class="hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[11px] px-2.5 py-0.5 rounded-md surface-subtle border text-sec truncate">
+          <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--ok);"></span>
+          jubilee.lifecare.in
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 4 Preset Switcher (Zero Orange/Amber/Yellow) -->
+        <div class="hidden sm:flex items-center gap-1 p-1 rounded-xl surface-subtle border" role="group" aria-label="Accent Preset">
+          <button type="button" onclick="setPreset('sage')" data-preset="sage" title="Sage Clinical (#98B68C)" class="preset-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#98B68C]"></span>
+            <span class="hidden md:inline">Sage</span>
+          </button>
+          <button type="button" onclick="setPreset('teal')" data-preset="teal" title="Clinical Teal (#0D9488)" class="preset-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>
+            <span class="hidden md:inline">Teal</span>
+          </button>
+          <button type="button" onclick="setPreset('blue')" data-preset="blue" title="Calm Medical Blue (#2563EB)" class="preset-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
+            <span class="hidden md:inline">Blue</span>
+          </button>
+          <button type="button" onclick="setPreset('obsidian')" data-preset="obsidian" title="Obsidian / Graphite" class="preset-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#334155] ring-1 ring-white/20"></span>
+            <span class="hidden md:inline">Obsidian</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleThemeMode()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border theme-border surface-panel text-xs font-medium text-main hover:border-[var(--border-strong)] cursor-pointer"
+          aria-label="Toggle Light or Dark Mode"
+        >
+          <i data-lucide="moon" id="mode-icon" class="w-3.5 h-3.5"></i>
+          <span id="mode-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SPLIT-SCREEN EDITORIAL LAYOUT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- LEFT PANEL: Editorial Brand Showcase + Animated Stethoscope Telemetry -->
+    <section
+      id="showcase-panel"
+      aria-label="LifeCare Editorial Showcase"
+      class="lg:col-span-6 xl:col-span-7 relative overflow-hidden border-b lg:border-b-0 lg:border-r theme-border px-6 py-10 sm:px-12 lg:px-14 lg:py-14 flex flex-col justify-between"
+    >
+      <div class="pointer-events-none absolute -inset-6 clinical-grid opacity-80 parallax-layer" data-parallax="0.35"></div>
+      <div class="pointer-events-none absolute -inset-8 ambient-glow parallax-layer" data-parallax="0.7"></div>
+
+      <div class="relative z-10 space-y-8">
+        <!-- Tenant Pill -->
+        <div class="anim-rise inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full surface-panel border accent-border" style="--delay: 40ms;">
+          <span id="tenant-code-pill" class="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full accent-soft accent-ink">HYD-01</span>
+          <span id="showcase-tenant-name" class="text-xs font-semibold text-main">Apollo Jubilee Care</span>
+          <span class="font-mono-tech text-[10px] text-muted" id="showcase-tenant-region">ap-south-1</span>
+        </div>
+
+        <!-- Editorial Headline -->
+        <div class="anim-rise max-w-xl" style="--delay: 110ms;">
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-muted mb-3">
+            Multi-Tenant Enrollment
+          </p>
+          <h1 class="font-serif-editorial text-4xl sm:text-5xl xl:text-[3.5rem] text-main leading-[1.05] tracking-tight">
+            The Next Generation <span class="italic accent-ink">of Clinic &amp; Family Care</span>
+          </h1>
+          <p class="mt-4 text-sm sm:text-[15px] text-sec leading-relaxed max-w-lg">
+            Our clinic lets you visit exceptional medical providers, access clinically-backed wellness records, and coordinate prescriptions—isolated per hospital tenant.
+          </p>
+        </div>
+
+        <!-- Animated Stethoscope + Telemetry Emblem Card -->
+        <div class="anim-rise max-w-xl surface-panel border rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5" style="--delay: 180ms;">
+          <div class="relative w-24 h-24 rounded-2xl accent-soft border accent-border flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 96 96" class="w-16 h-16 accent-ink" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="scope-draw" d="M30 22v16a18 18 0 0 0 36 0V22" />
+              <circle cx="30" cy="20" r="3.5" fill="currentColor" stroke="none" />
+              <circle cx="66" cy="20" r="3.5" fill="currentColor" stroke="none" />
+              <path class="scope-draw" d="M48 56v11a14 14 0 0 0 28 0v-5" />
+              <circle cx="76" cy="58" r="5" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0 w-full">
+            <div class="flex items-center justify-between text-[11px] font-mono-tech text-muted mb-2">
+              <span>TELEMETRY HANDSHAKE</span>
+              <span class="inline-flex items-center gap-1.5" style="color: var(--ok);">
+                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--ok);"></span>READY
+              </span>
+            </div>
+            <svg viewBox="0 0 260 44" class="w-full h-10 accent-ink" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="ecg-draw" d="M4 28h46l8-14 10 26 9-32 10 20h143" />
+            </svg>
+            <p class="font-mono-tech text-[11px] text-sec mt-1">
+              Tenant Vault: <span id="vault-summary" class="text-main">jubilee.lifecare.in • FHIR R4</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-rise relative z-10 mt-10 pt-5 border-t theme-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono-tech text-muted" style="--delay: 240ms;">
+        <span>ABDM &amp; HIPAA Compliant</span>
+        <span>Zero-Orange Editorial UI</span>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Create Account Card -->
+    <section class="lg:col-span-6 xl:col-span-5 px-4 py-8 sm:px-8 lg:px-10 lg:py-12 flex items-center justify-center">
+      <div class="anim-rise w-full max-w-lg surface-card rounded-2xl p-6 sm:p-8" style="--delay: 140ms;">
+
+        <!-- STEP 1: REGISTRATION FORM -->
+        <div id="step-register" class="step-enter">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-muted">Multi-Tenant Enrollment</p>
+              <h2 class="font-serif-editorial text-3xl text-main mt-0.5 leading-tight">Create account</h2>
+              <p class="text-xs text-sec mt-0.5">Register within your hospital.</p>
+            </div>
+            <span class="font-mono-tech text-[10px] px-2 py-1 rounded-md surface-subtle border text-sec">8 ROLES</span>
+          </div>
+
+          <form id="register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="space-y-4">
+            <!-- Hospital Tenant Selector -->
+            <div>
+              <label for="hospital-select" class="block text-xs font-medium text-sec mb-1.5">Hospital</label>
+              <select id="hospital-select" onchange="onHospitalChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl field-input text-sm font-medium cursor-pointer">
+                <option value="jubilee">Apollo Jubilee Care (jubilee.lifecare.in)</option>
+                <option value="deccan">Deccan Heart &amp; Trauma (deccan.lifecare.in)</option>
+                <option value="nizamia">Nizamia General Wing (nizamia.lifecare.in)</option>
+              </select>
+            </div>
+
+            <!-- Full Name + Grouped 8-Role Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="full-name" class="block text-xs font-medium text-sec mb-1.5">Full name</label>
+                <input id="full-name" type="text" placeholder="Dr. Ananya Rao" class="w-full px-3.5 py-2.5 rounded-xl field-input text-sm" />
+              </div>
+
+              <div>
+                <label for="role-select" class="block text-xs font-medium text-sec mb-1.5">Role</label>
+                <select id="role-select" onchange="onRoleChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl field-input text-sm font-medium cursor-pointer">
+                  <optgroup label="Care Access">
+                    <option value="PATIENT">Patient</option>
+                  </optgroup>
+                  <optgroup label="Clinical Staff">
+                    <option value="DOCTOR">Doctor</option>
+                    <option value="NURSE">Nurse</option>
+                    <option value="PHARMACIST">Pharmacist</option>
+                    <option value="LAB_TECH">Lab Tech</option>
+                  </optgroup>
+                  <optgroup label="Operations &amp; Dispatch">
+                    <option value="RECEPTIONIST">Receptionist</option>
+                    <option value="BILLING">Billing</option>
+                    <option value="AMBULANCE">Ambulance</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            <!-- Conditional Staff License & Department Reveal (hidden for Patient) -->
+            <div id="staff-credentials-box" class="hidden step-enter p-3.5 rounded-xl surface-subtle border accent-border grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="license-id" class="block font-mono-tech text-[10px] uppercase tracking-[0.12em] accent-ink mb-1">License / Badge ID</label>
+                <input id="license-id" type="text" placeholder="NMC-84920" class="w-full px-3 py-2 rounded-lg field-input font-mono-tech text-xs" />
+              </div>
+              <div>
+                <label for="department-name" class="block font-mono-tech text-[10px] uppercase tracking-[0.12em] accent-ink mb-1">Department</label>
+                <input id="department-name" type="text" placeholder="Cardiology" class="w-full px-3 py-2 rounded-lg field-input font-mono-tech text-xs" />
+              </div>
+            </div>
+
+            <!-- Email + Phone -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="email" class="block text-xs font-medium text-sec mb-1.5">Email</label>
+                <input id="email" type="email" placeholder="name@hospital.in" class="w-full px-3.5 py-2.5 rounded-xl field-input text-sm" />
+              </div>
+              <div>
+                <label for="phone" class="block text-xs font-medium text-sec mb-1.5">Phone</label>
+                <input id="phone" type="tel" placeholder="+91 98480 00000" class="w-full px-3.5 py-2.5 rounded-xl field-input text-sm font-mono-tech" />
+              </div>
+            </div>
+
+            <!-- Password + Confirm Password -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="password" class="block text-xs font-medium text-sec mb-1.5">Password</label>
+                <div class="relative">
+                  <input id="password" type="password" oninput="updatePasswordStrength()" placeholder="Min 8 characters" class="w-full pl-3.5 pr-9 py-2.5 rounded-xl field-input text-sm" />
+                  <button type="button" onclick="toggleSecret('password', 'eye-pw')" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main cursor-pointer">
+                    <i data-lucide="eye" id="eye-pw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="confirm-password" class="block text-xs font-medium text-sec mb-1.5">Confirm password</label>
+                <div class="relative">
+                  <input id="confirm-password" type="password" placeholder="Repeat password" class="w-full pl-3.5 pr-9 py-2.5 rounded-xl field-input text-sm" />
+                  <button type="button" onclick="toggleSecret('confirm-password', 'eye-cpw')" aria-label="Show confirm password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-main cursor-pointer">
+                    <i data-lucide="eye" id="eye-cpw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Password Strength Meter (Zero Orange/Amber/Yellow) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-mono-tech">
+                <span class="text-muted">Credential Strength</span>
+                <span id="strength-label" class="text-sec">Enter passphrase</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <div class="h-1.5 rounded-full surface-elevated overflow-hidden"><div id="seg-1" class="h-full w-0 transition-all duration-300"></div></div>
+                <div class="h-1.5 rounded-full surface-elevated overflow-hidden"><div id="seg-2" class="h-full w-0 transition-all duration-300"></div></div>
+                <div class="h-1.5 rounded-full surface-elevated overflow-hidden"><div id="seg-3" class="h-full w-0 transition-all duration-300"></div></div>
+                <div class="h-1.5 rounded-full surface-elevated overflow-hidden"><div id="seg-4" class="h-full w-0 transition-all duration-300"></div></div>
+              </div>
+            </div>
+
+            <!-- Optional 2FA / OTP Toggle -->
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex items-center gap-2.5">
+                <button type="button" id="otp-toggle" role="switch" aria-checked="true" onclick="toggleOtpSwitch()" class="toggle-track" aria-label="Require 2FA verification after registration">
+                  <span class="toggle-thumb"></span>
+                </button>
+                <span class="text-xs text-sec">Verify email &amp; phone via 6-digit OTP</span>
+              </div>
+              <span class="font-mono-tech text-[10px] text-muted">2FA</span>
+            </div>
+
+            <!-- Morphing Submit CTA -->
+            <button type="submit" id="submit-btn" class="w-full py-2.5 px-4 rounded-xl cta-btn text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <svg id="submit-check" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path class="check-stroke" d="M20 6L9 17l-5-5" />
+              </svg>
+              <span id="submit-label">Create account</span>
+              <i data-lucide="arrow-right" id="submit-arrow" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <p class="mt-5 text-center text-xs text-muted">
+            Already registered?
+            <button type="button" onclick="showBanner('info', 'Redirecting to LifeCare Multi-Tenant Sign In…')" class="font-semibold accent-ink hover:underline cursor-pointer">
+              Sign in
+            </button>
+          </p>
+        </div>
+
+        <!-- STEP 2: OPTIONAL 6-DIGIT OTP STEP -->
+        <div id="step-otp" class="hidden step-enter space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.16em] accent-ink">Step 02 • Verification</p>
+              <h2 class="font-serif-editorial text-3xl text-main leading-tight">Confirm OTP code</h2>
+            </div>
+            <button type="button" onclick="backToRegister()" class="font-mono-tech text-xs text-muted hover:text-main cursor-pointer">Edit details</button>
+          </div>
+          <p class="text-xs text-sec">Enter the 6-digit code dispatched to <span id="otp-target" class="font-mono-tech text-main">your work inbox</span>.</p>
+          <div class="grid grid-cols-6 gap-1.5" id="otp-grid">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="5" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="2" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="8" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="4" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="1" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-11 rounded-lg field-input text-center font-mono-tech text-base font-semibold" value="9" />
+          </div>
+          <button type="button" id="otp-btn" onclick="verifyOtp()" class="w-full py-2.5 px-4 rounded-xl cta-btn text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+            <svg id="otp-check" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path class="check-stroke" d="M20 6L9 17l-5-5" />
+            </svg>
+            <span id="otp-label">Complete Enrollment</span>
+          </button>
+        </div>
+
+        <!-- STEP 3: ENROLLED CONFIRMATION -->
+        <div id="step-done" class="hidden step-enter text-center py-5 space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center" style="background: var(--ok-bg); color: var(--ok);">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-serif-editorial text-3xl text-main">Account Provisioned</h2>
+          <p id="done-detail" class="font-mono-tech text-xs text-sec"></p>
+          <button type="button" onclick="backToRegister()" class="mt-2 px-4 py-2 rounded-xl border theme-border surface-panel text-xs font-semibold text-main cursor-pointer">
+            Register Another Profile
+          </button>
+        </div>
+
+        <!-- Inline Banner -->
+        <div id="banner" class="hidden mt-4 p-3 rounded-xl border text-xs font-mono-tech"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const HOSPITALS = {
+      jubilee: { name: 'Apollo Jubilee Care', code: 'HYD-01', domain: 'jubilee.lifecare.in', region: 'ap-south-1', preset: 'sage' },
+      deccan: { name: 'Deccan Heart & Trauma', code: 'HYD-02', domain: 'deccan.lifecare.in', region: 'ap-south-1', preset: 'teal' },
+      nizamia: { name: 'Nizamia General Wing', code: 'HYD-03', domain: 'nizamia.lifecare.in', region: 'ap-south-1', preset: 'blue' },
+    };
+
+    const PRESETS = {
+      sage: { accent: '#98B68C', softLight: '#EEF4EC', inkLight: '#1F3B24', softDark: 'rgba(152,182,140,0.16)', inkDark: '#C6E0BC', ctaLight: '#27472C', hoverLight: '#1D3721', ctaDark: '#98B68C', hoverDark: '#AED0A1', btnInkLight: '#FFFFFF', btnInkDark: '#0B1120' },
+      teal: { accent: '#0D9488', softLight: '#F0FDFA', inkLight: '#115E59', softDark: 'rgba(13,148,136,0.18)', inkDark: '#5EEAD4', ctaLight: '#0F766E', hoverLight: '#115E59', ctaDark: '#14B8A6', hoverDark: '#2DD4BF', btnInkLight: '#FFFFFF', btnInkDark: '#0B1120' },
+      blue: { accent: '#2563EB', softLight: '#EFF6FF', inkLight: '#1E40AF', softDark: 'rgba(37,99,235,0.18)', inkDark: '#93C5FD', ctaLight: '#1D4ED8', hoverLight: '#1E40AF', ctaDark: '#3B82F6', hoverDark: '#60A5FA', btnInkLight: '#FFFFFF', btnInkDark: '#FFFFFF' },
+      obsidian: { accent: '#64748B', softLight: '#F1F5F9', inkLight: '#0F172A', softDark: 'rgba(148,163,184,0.16)', inkDark: '#E2E8F0', ctaLight: '#1E293B', hoverLight: '#0F172A', ctaDark: '#CBD5E1', hoverDark: '#E2E8F0', btnInkLight: '#FFFFFF', btnInkDark: '#0B1120' },
+    };
+
+    const state = {
+      mode: 'light',
+      preset: 'sage',
+      hospital: 'jubilee',
+      role: 'PATIENT',
+      requireOtp: true,
+    };
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const isDark = state.mode === 'dark';
+      html.setAttribute('data-mode', state.mode);
+      const p = PRESETS[state.preset];
+
+      html.style.setProperty('--accent', p.accent);
+      html.style.setProperty('--accent-soft', isDark ? p.softDark : p.softLight);
+      html.style.setProperty('--accent-ink', isDark ? p.inkDark : p.inkLight);
+      html.style.setProperty('--accent-border', `${p.accent}55`);
+      html.style.setProperty('--cta-bg', isDark ? p.ctaDark : p.ctaLight);
+      html.style.setProperty('--cta-hover', isDark ? p.hoverDark : p.hoverLight);
+      html.style.setProperty('--cta-ink', isDark ? p.btnInkDark : p.btnInkLight);
+
+      document.getElementById('mode-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      document.getElementById('mode-label').textContent = isDark ? 'Light' : 'Dark';
+
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        const active = b.dataset.preset === state.preset;
+        b.style.backgroundColor = active ? 'var(--bg-surface)' : 'transparent';
+        b.style.color = active ? 'var(--text-primary)' : 'var(--text-muted)';
+      });
+
+      updatePasswordStrength();
+      lucide.createIcons();
+    }
+
+    function toggleThemeMode() {
+      const html = document.documentElement;
+      html.classList.add('theme-dissolving');
+      state.mode = state.mode === 'light' ? 'dark' : 'light';
+      applyTheme();
+      clearTimeout(toggleThemeMode._t);
+      toggleThemeMode._t = setTimeout(() => html.classList.remove('theme-dissolving'), 560);
+    }
+
+    function setPreset(preset) {
+      state.preset = preset;
+      applyTheme();
+    }
+
+    function onHospitalChange(key) {
+      state.hospital = key;
+      const h = HOSPITALS[key] || HOSPITALS.jubilee;
+      state.preset = h.preset;
+      document.getElementById('header-domain').innerHTML = `<span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--ok);"></span>${h.domain}`;
+      document.getElementById('tenant-code-pill').textContent = h.code;
+      document.getElementById('showcase-tenant-name').textContent = h.name;
+      document.getElementById('showcase-tenant-region').textContent = h.region;
+      document.getElementById('vault-summary').textContent = `${h.domain} • FHIR R4`;
+      applyTheme();
+    }
+
+    function onRoleChange(role) {
+      state.role = role;
+      const isStaff = role !== 'PATIENT';
+      const box = document.getElementById('staff-credentials-box');
+      box.classList.toggle('hidden', !isStaff);
+      if (isStaff) {
+        box.classList.remove('step-enter');
+        void box.offsetWidth;
+        box.classList.add('step-enter');
+      }
+    }
+
+    function toggleSecret(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      document.getElementById(iconId).setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    }
+
+    function toggleOtpSwitch() {
+      state.requireOtp = !state.requireOtp;
+      document.getElementById('otp-toggle').setAttribute('aria-checked', String(state.requireOtp));
+    }
+
+    function updatePasswordStrength() {
+      const pw = document.getElementById('password').value || '';
+      let score = 0;
+      if (pw.length >= 8) score++;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+      if (/\d/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+      const labels = ['Enter passphrase', 'Weak', 'Fair', 'Strong', 'Vault-grade'];
+      const colors = ['transparent', 'var(--crit)', 'var(--info)', 'var(--accent)', 'var(--ok)'];
+      document.getElementById('strength-label').textContent = labels[score];
+      document.getElementById('strength-label').style.color = score === 0 ? 'var(--text-secondary)' : colors[score];
+
+      for (let i = 1; i <= 4; i++) {
+        const seg = document.getElementById(`seg-${i}`);
+        seg.style.width = i <= score ? '100%' : '0%';
+        seg.style.backgroundColor = colors[score];
+      }
+    }
+
+    function shakeEl(el) {
+      if (!el) return;
+      el.classList.remove('input-shake');
+      void el.offsetWidth;
+      el.classList.add('input-shake');
+      setTimeout(() => el.classList.remove('input-shake'), 460);
+    }
+
+    function showBanner(kind, text) {
+      const el = document.getElementById('banner');
+      el.classList.remove('hidden');
+      const map = {
+        ok: ['var(--ok-bg)', 'var(--ok)'],
+        crit: ['var(--crit-bg)', 'var(--crit)'],
+        info: ['var(--info-bg)', 'var(--info)'],
+      }[kind] || ['var(--info-bg)', 'var(--info)'];
+      el.style.background = map[0];
+      el.style.color = map[1];
+      el.style.borderColor = `color-mix(in srgb, ${map[1]} 35%, transparent)`;
+      el.textContent = text;
+    }
+
+    function hideBanner() {
+      document.getElementById('banner').classList.add('hidden');
+    }
+
+    function showStep(id) {
+      ['step-register', 'step-otp', 'step-done'].forEach((s) => {
+        const el = document.getElementById(s);
+        el.classList.toggle('hidden', s !== id);
+        if (s === id) {
+          el.classList.remove('step-enter');
+          void el.offsetWidth;
+          el.classList.add('step-enter');
+        }
+      });
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('full-name');
+      const emailEl = document.getElementById('email');
+      const pwEl = document.getElementById('password');
+      const cpwEl = document.getElementById('confirm-password');
+
+      if (!nameEl.value.trim()) {
+        shakeEl(nameEl);
+        return showBanner('crit', 'Please enter full name.');
+      }
+      if (!emailEl.value.trim() || !emailEl.value.includes('@')) {
+        shakeEl(emailEl);
+        return showBanner('crit', 'Please enter a valid email address.');
+      }
+      if (pwEl.value.length < 8) {
+        shakeEl(pwEl);
+        return showBanner('crit', 'Password must be at least 8 characters.');
+      }
+      if (pwEl.value !== cpwEl.value) {
+        shakeEl(cpwEl);
+        return showBanner('crit', 'Passwords do not match.');
+      }
+
+      hideBanner();
+
+      if (state.requireOtp) {
+        document.getElementById('otp-target').textContent = emailEl.value.trim();
+        showStep('step-otp');
+      } else {
+        const btn = document.getElementById('submit-btn');
+        const check = document.getElementById('submit-check');
+        const arrow = document.getElementById('submit-arrow');
+        check.classList.remove('hidden');
+        arrow.classList.add('hidden');
+        btn.classList.add('is-verified');
+        document.getElementById('submit-label').textContent = 'Provisioned';
+        setTimeout(() => {
+          check.classList.add('hidden');
+          arrow.classList.remove('hidden');
+          btn.classList.remove('is-verified');
+          document.getElementById('submit-label').textContent = 'Create account';
+          finishEnrollment();
+        }, 550);
+      }
+    }
+
+    function verifyOtp() {
+      const btn = document.getElementById('otp-btn');
+      const check = document.getElementById('otp-check');
+      check.classList.remove('hidden');
+      btn.classList.add('is-verified');
+      document.getElementById('otp-label').textContent = 'Verified';
+      setTimeout(() => {
+        check.classList.add('hidden');
+        btn.classList.remove('is-verified');
+        document.getElementById('otp-label').textContent = 'Complete Enrollment';
+        finishEnrollment();
+      }, 520);
+    }
+
+    function finishEnrollment() {
+      const h = HOSPITALS[state.hospital] || HOSPITALS.jubilee;
+      const name = document.getElementById('full-name').value.trim();
+      document.getElementById('done-detail').textContent = `${name} • ${state.role} @ ${h.domain}`;
+      showStep('step-done');
+      showBanner('ok', `Provisioned pending tenant RBAC approval on ${h.code}.`);
+    }
+
+    function backToRegister() {
+      hideBanner();
+      showStep('step-register');
+    }
+
+    // OTP auto-advance
+    document.querySelectorAll('.otp-digit').forEach((inp, idx, arr) => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+        if (inp.value && idx < arr.length - 1) arr[idx + 1].focus();
+      });
+    });
+
+    // Pointer-reactive parallax on left showcase
+    const panel = document.getElementById('showcase-panel');
+    if (panel && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      panel.addEventListener('pointermove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        panel.querySelectorAll('.parallax-layer').forEach((layer) => {
+          const d = parseFloat(layer.dataset.parallax || '0.5');
+          layer.style.setProperty('--px', `${(-nx * 14 * d).toFixed(1)}px`);
+          layer.style.setProperty('--py', `${(-ny * 12 * d).toFixed(1)}px`);
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      onHospitalChange('jubilee');
+      onRoleChange('PATIENT');
+      applyTheme();
+    });
+  </script>
+</body>
+</html>

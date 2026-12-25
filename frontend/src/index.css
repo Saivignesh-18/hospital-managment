@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Light — Slate canvas */
+    --canvas: 248 250 252;      /* #F8FAFC */
+    --surface: 255 255 255;     /* #FFFFFF */
+    --surface-2: 241 245 249;   /* #F1F5F9 */
+    --line: 226 232 240;        /* #E2E8F0 */
+    --ink: 15 23 42;            /* #0F172A */
+    --ink-soft: 71 85 105;      /* #475569 */
+    --ink-muted: 148 163 184;   /* #94A3B8 */
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* Dark — deep slate navy */
+    --canvas: 11 17 32;         /* #0B1120 */
+    --surface: 17 24 39;        /* #111827 */
+    --surface-2: 27 36 55;      /* #1B2437 */
+    --line: 30 41 59;           /* #1E293B */
+    --ink: 241 245 249;         /* #F1F5F9 */
+    --ink-soft: 148 163 184;    /* #94A3B8 */
+    --ink-muted: 100 116 139;   /* #64748B */
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    margin: 0;
+  }
+
+  /* tabular figures for KPIs, tables, vitals */
+  table, .tabular-nums, .kpi-value {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  .font-mono, code, kbd {
+    font-feature-settings: normal;
+  }
+
+  /* smooth theme transition */
+  body,
+  .theme-transition {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-line rounded-2xl shadow-card;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink
+      placeholder:text-ink-muted outline-none transition
+      focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+      transition disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm;
+  }
+  .btn-ghost {
+    @apply btn bg-surface-2 text-ink-soft hover:bg-line;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-soft
+      transition hover:bg-surface-2 hover:text-ink;
+  }
+  .nav-item-active {
+    @apply border border-brand-400/40 bg-brand-50 text-brand-800 hover:bg-brand-100 hover:text-brand-800
+      dark:bg-brand-500/15 dark:text-brand-200 dark:hover:bg-brand-500/20 dark:hover:text-brand-200;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  /* compact action buttons used in table rows */
+  .btn-xs {
+    @apply inline-flex items-center justify-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition;
+  }
+  .btn-xs-primary {
+    @apply btn-xs bg-brand-600 text-white hover:bg-brand-700 shadow-sm;
+  }
+  .btn-xs-danger {
+    @apply btn-xs border border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-500/10;
+  }
+  .btn-xs-ghost {
+    @apply btn-xs border border-line bg-surface text-ink-soft hover:bg-surface-2 hover:text-ink;
+  }
+}
+
+/* editorial staggered entrance */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* stethoscope stroke-draw + ECG sweep (create-account showcase) */
+@keyframes drawStroke { 0% { stroke-dashoffset: 240; opacity: 0.4; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ecgSweep { 0% { stroke-dashoffset: 220; opacity: 0.25; } 35% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0.9; } }
+.scope-draw { stroke-dasharray: 240; animation: drawStroke 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ecg-draw { stroke-dasharray: 220; animation: ecgSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .scope-draw, .ecg-draw { animation: none; stroke-dashoffset: 0; }
+}
+.anim-rise {
+  opacity: 0;
+  animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise { opacity: 1; animation: none; }
+}
+
+/* scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 8px;
+}

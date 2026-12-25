@@ -1,0 +1,100 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lifecare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lifecare_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-lifecare}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # not exposed publicly in production; mapped locally for convenience
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-lifecare}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lifecare}:${POSTGRES_PASSWORD:-lifecare_secret}@postgres:5432/${POSTGRES_DB:-lifecare}?schema=public
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change_me_access_secret}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change_me_refresh_secret}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-change_me_webhook_secret}
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-5173}
+      CHATBOT_API_URL: ${CHATBOT_API_URL:-https://api.x.ai/v1}
+      CHATBOT_API_KEY: ${CHATBOT_API_KEY:-}
+      CHATBOT_MODEL: ${CHATBOT_MODEL:-grok-2-latest}
+    ports:
+      - '${BACKEND_PORT:-4000}:4000'
+    # create schema (db push) + seed, then start the API
+    command: sh -c "npx prisma db push --skip-generate && npx tsx prisma/seed.ts || true; node dist/server.js"
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lifecare}:${POSTGRES_PASSWORD:-lifecare_secret}@postgres:5432/${POSTGRES_DB:-lifecare}?schema=public
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change_me_access_secret}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change_me_refresh_secret}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-change_me_webhook_secret}
+    command: ['node', 'dist/worker/index.js']
+
+  chatbot:
+    build: ./chatbot
+    restart: unless-stopped
+    environment:
+      CHATBOT_PORT: 4100
+    ports:
+      - '${CHATBOT_PORT:-4100}:4100'
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '${FRONTEND_PORT:-5173}:80'
+
+volumes:
+  pgdata:
+  redisdata:
