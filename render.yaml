@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: lifecare-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /health
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npx prisma db push --skip-generate && node dist/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_ENABLED
+        value: "true"
+      - key: CHATBOT_API_URL
+        value: https://api.groq.com/openai/v1
+      - key: CHATBOT_MODEL
+        value: openai/gpt-oss-120b
+      # auto-generated strong secrets
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      # set these in the Render dashboard (sync:false = not stored in the repo)
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: CHATBOT_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
