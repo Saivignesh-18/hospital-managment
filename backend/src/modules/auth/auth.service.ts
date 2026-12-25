@@ -1,7 +1,8 @@
 import { authRepository } from './auth.repository';
 import { ApiError } from '../../utils/ApiError';
 import { hashPassword, verifyPassword, sha256 } from '../../utils/password';
-import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/jwt';
+import { signAccessToken, signRefreshToken, verifyRefreshToken, signResetToken, verifyResetToken } from '../../utils/jwt';
+import { logger } from '../../utils/logger';
 import { ROLE_PERMISSIONS } from '../../config/permissions';
 import { RegisterInput, LoginInput } from './auth.schema';
 import { RoleName } from '@prisma/client';
@@ -61,6 +62,8 @@ export const authService = {
       email: input.email,
       phone: input.phone,
       passwordHash,
+      licenseId: input.licenseId,
+      department: input.department,
     });
 
     audit({
@@ -188,15 +191,17 @@ export const authService = {
     if (tenant) {
       const user = await authRepository.findUserByEmail(tenant.id, input.email);
       if (user) {
-        // No real mail service is configured, so we queue a simulated reset
-        // email (the worker logs it). A production build would create a signed
-        // reset token and email a reset link.
+        // Signed, short-lived reset token + link. Email delivery goes through
+        // the queue (swap the worker's simulated sender for SES/SMTP in prod).
+        const token = signResetToken(user.id);
+        const link = `${env.appUrl}/reset-password?token=${token}`;
         await enqueueEmail({
           to: user.email,
           subject: 'Reset your Life Care password',
-          body: 'We received a request to reset your password. Follow the link in the app to set a new one. If you did not request this, you can ignore this email.',
+          body: `Reset your password using this link (valid 30 minutes): ${link}\nIf you did not request this, ignore this email.`,
           tenantId: tenant.id,
         });
+        if (!env.isProd) logger.info('password reset link (dev only)', { email: user.email, link });
         audit({
           tenantId: tenant.id,
           userId: user.id,
@@ -207,6 +212,27 @@ export const authService = {
       }
     }
     // Always return a generic success so we never reveal which emails exist.
+    return { success: true };
+  },
+
+  async resetPassword(token: string, password: string, meta: RequestMeta) {
+    let payload;
+    try {
+      payload = verifyResetToken(token);
+    } catch {
+      throw ApiError.badRequest('Invalid or expired reset link');
+    }
+    if (payload.type !== 'reset') throw ApiError.badRequest('Invalid reset link');
+
+    const user = await prisma.user.findUnique({ where: { id: payload.sub } });
+    if (!user) throw ApiError.badRequest('Invalid reset link');
+
+    const passwordHash = await hashPassword(password);
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+    // revoke all active sessions so old tokens can't be reused
+    await prisma.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+
+    audit({ tenantId: user.tenantId, userId: user.id, action: 'auth.password_reset', requestId: meta.requestId, ip: meta.ip });
     return { success: true };
   },
 

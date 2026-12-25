@@ -92,6 +92,8 @@ export default function Register() {
         password: form.password,
         confirmPassword: form.confirmPassword,
         role: form.role,
+        licenseId: isStaff ? form.license || undefined : undefined,
+        department: isStaff ? form.department || undefined : undefined,
       });
       navigate('/dashboard');
     } catch (err) {

@@ -4,8 +4,10 @@ import { initSocket } from './realtime/socket';
 import { env } from './config/env';
 import { logger } from './utils/logger';
 import { prisma } from './config/prisma';
+import { initSentry, captureException } from './config/sentry';
 
 async function bootstrap() {
+  initSentry();
   const app = createApp();
   const server = http.createServer(app);
 
@@ -27,6 +29,16 @@ async function bootstrap() {
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
+
+  // capture crashes to Sentry (and log) instead of dying silently
+  process.on('unhandledRejection', (reason) => {
+    logger.error('unhandledRejection', { reason: String(reason) });
+    captureException(reason);
+  });
+  process.on('uncaughtException', (err) => {
+    logger.error('uncaughtException', { error: err.message });
+    captureException(err);
+  });
 }
 
 bootstrap().catch((err) => {

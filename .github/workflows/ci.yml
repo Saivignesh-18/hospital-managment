@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  # ---- fast checks: typecheck + build both apps ----
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Backend install + typecheck + build
+        working-directory: backend
+        run: |
+          npm ci
+          npx prisma generate
+          npm run typecheck
+          npm run build
+      - name: Frontend install + build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+  # ---- integration: run API security + smoke tests against real Postgres ----
+  integration:
+    runs-on: ubuntu-latest
+    needs: build
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lifecare
+          POSTGRES_PASSWORD: lifecare_secret
+          POSTGRES_DB: lifecare
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lifecare"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lifecare:lifecare_secret@localhost:5432/lifecare?schema=public
+      REDIS_ENABLED: 'false'
+      JWT_ACCESS_SECRET: ci_access_secret
+      JWT_REFRESH_SECRET: ci_refresh_secret
+      WEBHOOK_SIGNING_SECRET: ci_webhook_secret
+      CORS_ORIGIN: http://localhost:5173
+      PORT: '4000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install + prepare DB
+        working-directory: backend
+        run: |
+          npm ci
+          npx prisma generate
+          npx prisma db push --skip-generate
+          npx tsx prisma/seed.ts
+      - name: Start API and wait for health
+        working-directory: backend
+        run: |
+          node_modules/.bin/tsx src/server.ts &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/health > /dev/null; then echo "API up"; break; fi
+            sleep 1
+          done
+          curl -sf http://localhost:4000/health
+      - name: Security tests (auth, RBAC, tenant isolation, ownership)
+        working-directory: backend
+        run: npm run test:api
+      - name: Smoke tests (all endpoints)
+        working-directory: backend
+        run: npm run smoke

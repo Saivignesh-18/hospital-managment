@@ -29,6 +29,11 @@ export const authController = {
     ok(res, result);
   }),
 
+  resetPassword: asyncHandler(async (req: Request, res: Response) => {
+    const result = await authService.resetPassword(req.body.token, req.body.password, meta(req));
+    ok(res, result);
+  }),
+
   logout: asyncHandler(async (req: Request, res: Response) => {
     if (!req.user) throw ApiError.unauthorized();
     const result = await authService.logout(req.user.sessionId, meta(req));

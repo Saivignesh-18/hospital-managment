@@ -35,6 +35,11 @@ export const env = {
 
   webhookSigningSecret: process.env.WEBHOOK_SIGNING_SECRET ?? 'dev_webhook_secret',
 
+  // Error tracking (optional). Leave empty to disable Sentry.
+  sentryDsn: process.env.SENTRY_DSN ?? '',
+
+  appUrl: process.env.APP_URL ?? 'http://localhost:5173',
+
   // Chatbot LLM (OpenAI-compatible; e.g. xAI Grok). If no API key is set the
   // chatbot falls back to built-in rule-based answers.
   chatbot: {
@@ -47,6 +52,7 @@ export const env = {
 
   storage: {
     endpoint: process.env.STORAGE_ENDPOINT ?? '',
+    region: process.env.STORAGE_REGION ?? 'ap-south-1',
     bucket: process.env.STORAGE_BUCKET ?? 'lifecare-documents',
     accessKey: process.env.STORAGE_ACCESS_KEY ?? '',
     secretKey: process.env.STORAGE_SECRET_KEY ?? '',

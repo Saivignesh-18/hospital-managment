@@ -16,6 +16,8 @@ interface RegisterArgs {
   password: string;
   confirmPassword: string;
   role?: Role;
+  licenseId?: string;
+  department?: string;
 }
 
 interface AuthContextValue {

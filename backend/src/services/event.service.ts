@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma';
 import { emitToTenant, emitToUser } from '../realtime/socket';
-import { enqueueNotification, enqueueWebhook } from '../queues';
+import { enqueueWebhook } from '../queues';
 import { redisEnabled } from '../config/redis';
 import { NotificationType } from '@prisma/client';
 import { logger } from '../utils/logger';
@@ -29,39 +29,25 @@ export async function publishDomainEvent(input: DomainEventInput) {
   // 1. realtime
   emitToTenant(tenantId, event, { event, data: payload });
 
-  // 2. notification
+  // 2. notification — always persisted inline and pushed over Socket.IO, so it
+  // works without a background worker (e.g. Render free). The queue is reserved
+  // for webhooks/email/reports only.
   if (notify) {
-    if (redisEnabled) {
-      // worker will persist + push
-      await enqueueNotification({
-        tenantId,
-        userId: notify.userId,
-        type: notify.type,
-        title: notify.title,
-        message: notify.message,
-        metadata: payload,
+    try {
+      const notification = await prisma.notification.create({
+        data: {
+          tenantId,
+          userId: notify.userId ?? null,
+          type: notify.type,
+          title: notify.title,
+          message: notify.message,
+          metadata: payload as object,
+        },
       });
-      if (notify.userId) {
-        emitToUser(notify.userId, 'notification:new', { title: notify.title, message: notify.message });
-      }
-    } else {
-      // no worker: persist inline + push directly
-      try {
-        const notification = await prisma.notification.create({
-          data: {
-            tenantId,
-            userId: notify.userId ?? null,
-            type: notify.type,
-            title: notify.title,
-            message: notify.message,
-            metadata: payload as object,
-          },
-        });
-        if (notify.userId) emitToUser(notify.userId, 'notification:new', notification);
-        else emitToTenant(tenantId, 'notification:new', notification);
-      } catch (err) {
-        logger.error('failed to persist notification inline', { error: (err as Error).message, event });
-      }
+      if (notify.userId) emitToUser(notify.userId, 'notification:new', notification);
+      else emitToTenant(tenantId, 'notification:new', notification);
+    } catch (err) {
+      logger.error('failed to persist notification', { error: (err as Error).message, event });
     }
   }
 

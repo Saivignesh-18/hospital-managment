@@ -9,3 +9,4 @@ coverage/
 .vite/
 uploads/
 backend/prisma/migrations/dev.db*
+.neon

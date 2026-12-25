@@ -33,3 +33,12 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
 export function verifyRefreshToken(token: string): RefreshTokenPayload {
   return jwt.verify(token, env.jwt.refreshSecret) as RefreshTokenPayload;
 }
+
+// Short-lived password-reset token.
+export function signResetToken(userId: string): string {
+  return jwt.sign({ sub: userId, type: 'reset' }, env.jwt.accessSecret, { expiresIn: '30m' });
+}
+
+export function verifyResetToken(token: string): { sub: string; type: string } {
+  return jwt.verify(token, env.jwt.accessSecret) as { sub: string; type: string };
+}

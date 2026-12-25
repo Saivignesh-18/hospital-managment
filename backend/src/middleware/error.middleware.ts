@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError';
 import { logger } from '../utils/logger';
 import { env } from '../config/env';
 import { Prisma } from '@prisma/client';
+import { captureException } from '../config/sentry';
 
 export function notFoundHandler(req: Request, res: Response) {
   res.status(404).json({
@@ -43,6 +44,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       stack: (err as Error)?.stack,
       requestId: req.requestId,
     });
+    captureException(err, { requestId: req.requestId, path: req.originalUrl, userId: req.user?.id });
   }
 
   res.status(statusCode).json({

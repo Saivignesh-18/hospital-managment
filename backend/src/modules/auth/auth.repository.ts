@@ -24,6 +24,8 @@ export const authRepository = {
     email: string;
     phone?: string;
     passwordHash: string;
+    licenseId?: string;
+    department?: string;
   }) {
     return prisma.user.create({
       data: { ...data, status: UserStatus.ACTIVE },

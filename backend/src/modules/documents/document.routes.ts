@@ -8,7 +8,9 @@ import { validate } from '../../middleware/validation.middleware';
 import { limiters } from '../../middleware/rateLimit.middleware';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
+import { ApiError } from '../../utils/ApiError';
 import { env } from '../../config/env';
+import { storageConfigured, presignUpload, presignDownload } from '../../utils/storage';
 
 const router = Router();
 router.use(authenticate, resolveTenant);
@@ -59,11 +61,28 @@ router.post(
         category: req.body.category,
       },
     });
-    // In production this would be a pre-signed PUT URL for env.storage.bucket
-    created(res, {
-      document: doc,
-      upload: { bucket: env.storage.bucket, objectKey, method: 'PUT' },
-    });
+
+    // Issue a real presigned PUT URL when object storage is configured;
+    // otherwise return the object key (metadata-only fallback).
+    const upload = storageConfigured
+      ? { method: 'PUT' as const, url: await presignUpload(objectKey, req.body.mimeType), bucket: env.storage.bucket, objectKey, expiresIn: 900 }
+      : { method: 'PUT' as const, bucket: env.storage.bucket, objectKey, note: 'Storage not configured — metadata only' };
+
+    created(res, { document: doc, upload });
+  }),
+);
+
+// Presigned download URL (only when storage is configured).
+router.get(
+  '/:id/download',
+  limiters.read,
+  requirePermission('documents:read'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const doc = await prisma.document.findFirst({ where: { id: req.params.id, tenantId: req.user!.tenantId } });
+    if (!doc) throw ApiError.notFound('Document not found');
+    if (!storageConfigured) throw ApiError.badRequest('Object storage is not configured');
+    const url = await presignDownload(doc.objectKey);
+    ok(res, { url, fileName: doc.fileName, expiresIn: 900 });
   }),
 );
 

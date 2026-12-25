@@ -21,6 +21,8 @@ export const registerSchema = z
       .nativeEnum(RoleName)
       .refine((r) => SELF_REGISTRABLE_ROLES.includes(r), 'Role cannot be self-assigned')
       .optional(),
+    licenseId: z.string().max(60).optional(),
+    department: z.string().max(80).optional(),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: 'Passwords do not match',
@@ -40,6 +42,11 @@ export const refreshSchema = z.object({
 export const forgotPasswordSchema = z.object({
   tenantSlug: z.enum(['apollo', 'yashoda', 'kamineni']),
   email: z.string().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(10),
+  password: passwordSchema,
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

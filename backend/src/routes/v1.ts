@@ -11,6 +11,7 @@ import notificationRoutes from '../modules/notifications/notification.routes';
 import chatbotRoutes from '../modules/chatbot/chatbot.routes';
 import webhookRoutes from '../modules/webhooks/webhook.routes';
 import documentRoutes from '../modules/documents/document.routes';
+import auditRoutes from '../modules/audit/audit.routes';
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use('/notifications', notificationRoutes);
 router.use('/chatbot', chatbotRoutes);
 router.use('/webhooks', webhookRoutes);
 router.use('/documents', documentRoutes);
+router.use('/audit', auditRoutes);
 
 export default router;

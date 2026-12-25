@@ -162,6 +162,8 @@ model User {
   passwordHash String
   status       UserStatus @default(ACTIVE)
   avatarUrl    String?
+  licenseId    String?
+  department   String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
